@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Manager Pro | ระบบจัดการ PDF</title>
+    <link rel="icon" href="https://nonthaphathr.github.io/uploadimg/iconpdf.png" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #141414;
+            --bg-card-hover: #1a1a1a;
+            --bg-elevated: #1e1e1e;
+            --border-color: #2a2a2a;
+            --border-hover: #3a3a3a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --text-muted: #666666;
+            --accent: #e53935;
+            --accent-hover: #f44336;
+            --accent-light: rgba(229, 57, 53, 0.15);
+            --accent-glow: rgba(229, 57, 53, 0.4);
+            --success: #4caf50;
+            --success-light: rgba(76, 175, 80, 0.15);
+            --warning: #ff9800;
+            --danger: #f44336;
+            --info: #2196f3;
+            --info-light: rgba(33, 150, 243, 0.15);
+            --select-color: #2196f3;
+            --select-light: rgba(33, 150, 243, 0.2);
+            --select-glow: rgba(33, 150, 243, 0.4);
+            --gradient-accent: linear-gradient(135deg, #e53935 0%, #c62828 100%);
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+            --shadow-md: 0 8px 32px rgba(0,0,0,0.4);
+            --shadow-lg: 0 16px 64px rgba(0,0,0,0.5);
+            --shadow-glow: 0 0 40px var(--accent-glow);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-xl: 28px;
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-bounce: 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .bg-pattern {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.03;
+            background-image: 
+                radial-gradient(circle at 25% 25%, var(--accent) 1px, transparent 1px),
+                radial-gradient(circle at 75% 75%, var(--accent) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: patternMove 20s linear infinite;
+        }
+
+        @keyframes patternMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(60px, 60px); }
+        }
+
+        .glow-orb {
+            position: fixed;
+            width: 600px; height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+            filter: blur(80px);
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 0;
+            animation: orbFloat 15s ease-in-out infinite;
+        }
+
+        .glow-orb:nth-child(1) { top: -200px; right: -200px; }
+        .glow-orb:nth-child(2) { bottom: -200px; left: -200px; animation-delay: -7s; }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, 30px) scale(1.1); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .logo-icon {
+            width: 60px; height: 60px;
+            background: var(--gradient-accent);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: var(--shadow-glow);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: var(--shadow-glow); }
+            50% { box-shadow: 0 0 60px var(--accent-glow); }
+        }
+
+        .logo-text {
+            font-size: 2.8em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, #ccc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-text span {
+            background: var(--gradient-accent);
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .subtitle { color: var(--text-secondary); font-size: 1.1em; font-weight: 300; margin-bottom: 8px; }
+        .developer { color: var(--text-muted); font-size: 0.85em; }
+        .developer a { color: var(--accent); text-decoration: none; }
+
+        /* Alert */
+        .alert {
+            position: fixed;
+            top: 20px; right: 20px;
+            padding: 16px 24px;
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            z-index: 1000;
+            transform: translateX(400px);
+            opacity: 0;
+            transition: var(--transition-normal);
+            max-width: 400px;
+            backdrop-filter: blur(20px);
+            border: 1px solid;
+        }
+
+        .alert.show { transform: translateX(0); opacity: 1; }
+        .alert.success { background: rgba(76, 175, 80, 0.15); border-color: rgba(76, 175, 80, 0.3); color: #81c784; }
+        .alert.error { background: rgba(244, 67, 54, 0.15); border-color: rgba(244, 67, 54, 0.3); color: #e57373; }
+        .alert.info { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.2); color: var(--text-primary); }
+
+        /* Tabs */
+        .tabs-wrapper {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 8px;
+            margin-bottom: 30px;
+            display: inline-flex;
+            gap: 8px;
+            border: 1px solid var(--border-color);
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tabs-container { display: flex; justify-content: center; }
+
+        .tab {
+            padding: 14px 28px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-radius: var(--radius-lg);
+            transition: var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--gradient-accent);
+            opacity: 0;
+            transition: var(--transition-normal);
+        }
+
+        .tab:hover { color: var(--text-primary); }
+        .tab.active { color: white; }
+        .tab.active::before { opacity: 1; }
+        .tab span { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; }
+
+        .tab-content { display: none; animation: fadeIn 0.5s ease-out; }
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Upload Area */
+        .upload-area {
+            background: var(--bg-card);
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-xl);
+            padding: 60px 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--gradient-accent);
+            opacity: 0;
+            transition: var(--transition-normal);
+        }
+
+        .upload-area:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .upload-area:hover::before { opacity: 0.05; }
+        .upload-area.dragover { border-color: var(--accent); transform: scale(1.02); box-shadow: var(--shadow-glow); }
+        .upload-content { position: relative; z-index: 1; }
+
+        .upload-icon {
+            width: 80px; height: 80px;
+            margin: 0 auto 20px;
+            background: var(--bg-elevated);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            transition: var(--transition-bounce);
+        }
+
+        .upload-area:hover .upload-icon { transform: scale(1.1) rotate(-5deg); background: var(--accent-light); }
+        .upload-text { font-size: 1.2em; font-weight: 500; color: var(--text-primary); margin-bottom: 8px; }
+        .upload-hint { color: var(--text-muted); font-size: 0.9em; }
+        .file-input { display: none; }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 14px;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 500;
+            transition: var(--transition-normal);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 0; height: 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::before { width: 300px; height: 300px; }
+
+        .btn-primary {
+            background: var(--gradient-accent);
+            color: white;
+            box-shadow: 0 4px 15px rgba(229, 57, 53, 0.3);
+        }
+
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(229, 57, 53, 0.4); }
+
+        .btn-secondary {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover { background: var(--bg-card-hover); border-color: var(--border-hover); }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-success:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(76, 175, 80, 0.4); }
+
+        .btn-danger {
+            background: var(--bg-elevated);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .btn-danger:hover { background: var(--danger); color: white; }
+
+        .btn-info {
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+        }
+
+        .btn-info:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(33, 150, 243, 0.4); }
+
+        .btn-sm { padding: 8px 14px; font-size: 12px; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: var(--transition-normal);
+        }
+
+        .stat-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+        .stat-value { font-size: 2.5em; font-weight: 700; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+        .stat-label { color: var(--text-secondary); font-size: 0.9em; margin-top: 5px; }
+
+        /* PDF Grid */
+        .pdf-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .pdf-page {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            position: relative;
+            user-select: none;
+        }
+
+        .pdf-page:hover { border-color: var(--border-hover); transform: translateY(-4px); box-shadow: var(--shadow-md); }
+        .pdf-page.selected { border-color: var(--accent); background: var(--accent-light); box-shadow: 0 0 20px var(--accent-glow); }
+        .pdf-page.dragging { opacity: 0.5; transform: scale(0.95); }
+        .pdf-page.drag-over { border-color: var(--accent); border-style: dashed; transform: scale(1.05); }
+        .pdf-page canvas { width: 100%; height: auto; border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); }
+        .page-number { margin-top: 10px; font-weight: 600; color: var(--text-secondary); font-size: 13px; font-family: 'JetBrains Mono', monospace; }
+        .pdf-page.selected .page-number { color: var(--accent); }
+
+        .checkbox-wrapper { position: absolute; top: 8px; right: 8px; z-index: 10; }
+
+        .custom-checkbox {
+            width: 24px; height: 24px;
+            background: var(--bg-elevated);
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-normal);
+        }
+
+        .custom-checkbox.checked { background: var(--accent); border-color: var(--accent); }
+
+        .custom-checkbox svg {
+            width: 14px; height: 14px;
+            stroke: white;
+            stroke-width: 3;
+            opacity: 0;
+            transform: scale(0);
+            transition: var(--transition-bounce);
+        }
+
+        .custom-checkbox.checked svg { opacity: 1; transform: scale(1); }
+
+        .order-badge {
+            position: absolute;
+            top: 8px; left: 8px;
+            background: var(--accent);
+            color: white;
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            z-index: 10;
+        }
+
+        .action-buttons {
+            margin-top: 25px;
+            padding: 25px;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+        }
+
+        /* ========== MERGE SECTION ========== */
+        
+        .merge-workspace {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            min-height: 400px;
+        }
+
+        .merge-workspace-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .merge-workspace-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .merge-workspace-stats {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .merge-workspace-stats span { display: flex; align-items: center; gap: 5px; }
+        .merge-workspace-stats strong { color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+
+        /* File Thumbnails Row */
+        .merge-files-row {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding: 15px 0;
+            margin-bottom: 20px;
+        }
+
+        .merge-file-card {
+            flex: 0 0 auto;
+            width: 180px;
+            background: var(--bg-elevated);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 15px;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            position: relative;
+        }
+
+        .merge-file-card:hover { border-color: var(--border-hover); transform: translateY(-3px); }
+        .merge-file-card.active { border-color: var(--accent); background: var(--accent-light); }
+        .merge-file-card.drag-over-file { border-color: var(--success); border-style: dashed; background: var(--success-light); }
+
+        .merge-file-thumb {
+            width: 100%; height: 120px;
+            background: var(--bg-dark);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .merge-file-thumb canvas { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        .merge-file-thumb-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: var(--transition-normal);
+        }
+
+        .merge-file-card:hover .merge-file-thumb-overlay { opacity: 1; }
+        .merge-file-thumb-overlay span { color: white; font-size: 13px; font-weight: 500; }
+
+        .merge-file-name {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 5px;
+        }
+
+        .merge-file-info {
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .merge-file-pages-badge {
+            background: var(--accent);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .merge-file-delete {
+            position: absolute;
+            top: 8px; right: 8px;
+            width: 24px; height: 24px;
+            background: var(--danger);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            opacity: 0;
+            transition: var(--transition-normal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .merge-file-card:hover .merge-file-delete { opacity: 1; }
+        .merge-file-delete:hover { transform: scale(1.1); }
+
+        /* Pages Preview Area */
+        .merge-pages-preview {
+            background: var(--bg-dark);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            min-height: 250px;
+        }
+
+        .merge-pages-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .merge-pages-title {
+            font-size: 14px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .merge-pages-title strong { color: var(--accent); }
+
+        .merge-pages-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        /* Selection Info Bar */
+        .selection-bar {
+            background: var(--select-light);
+            border: 1px solid var(--select-color);
+            border-radius: var(--radius-md);
+            padding: 12px 20px;
+            margin-bottom: 15px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            animation: slideDown 0.3s ease;
+        }
+
+        .selection-bar.show { display: flex; }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .selection-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--select-color);
+            font-weight: 500;
+        }
+
+        .selection-info-icon {
+            width: 32px; height: 32px;
+            background: var(--select-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+        }
+
+        .selection-actions { display: flex; gap: 8px; }
+
+        .merge-pages-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            min-height: 150px;
+            padding: 10px;
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-sm);
+            transition: var(--transition-normal);
+        }
+
+        .merge-pages-grid.drag-over { border-color: var(--accent); background: var(--accent-light); }
+
+        .merge-page-item {
+            width: 100px;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 8px;
+            cursor: grab;
+            transition: var(--transition-normal);
+            position: relative;
+        }
+
+        .merge-page-item:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+        .merge-page-item.dragging { opacity: 0.5; cursor: grabbing; }
+        .merge-page-item.drag-over { border-color: var(--accent); transform: scale(1.05); }
+
+        .merge-page-item.selected-merge {
+            border-color: var(--select-color);
+            background: var(--select-light);
+            box-shadow: 0 0 15px var(--select-glow);
+        }
+
+        .merge-page-item.drag-over-left::before {
+            content: '';
+            position: absolute;
+            left: -8px; top: 0; bottom: 0;
+            width: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .merge-page-item.drag-over-right::after {
+            content: '';
+            position: absolute;
+            right: -8px; top: 0; bottom: 0;
+            width: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .merge-page-item canvas { width: 100%; height: auto; border-radius: 4px; }
+
+        .merge-page-item-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 6px;
+        }
+
+        .merge-page-item-num { font-size: 10px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+
+        .merge-page-item-delete {
+            width: 18px; height: 18px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: var(--transition-fast);
+        }
+
+        .merge-page-item-delete:hover { background: var(--danger); color: white; }
+
+        .merge-page-item-source {
+            position: absolute;
+            top: 4px; left: 4px;
+            font-size: 8px;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .merge-page-item-checkbox {
+            position: absolute;
+            top: 4px; right: 4px;
+            width: 18px; height: 18px;
+            background: var(--bg-elevated);
+            border: 2px solid var(--border-color);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            opacity: 0;
+        }
+
+        .merge-page-item:hover .merge-page-item-checkbox,
+        .merge-page-item.selected-merge .merge-page-item-checkbox { opacity: 1; }
+
+        .merge-page-item.selected-merge .merge-page-item-checkbox {
+            background: var(--select-color);
+            border-color: var(--select-color);
+        }
+
+        .merge-page-item-checkbox svg {
+            width: 10px; height: 10px;
+            stroke: white;
+            stroke-width: 3;
+            opacity: 0;
+        }
+
+        .merge-page-item.selected-merge .merge-page-item-checkbox svg { opacity: 1; }
+
+        /* Color coding for different files */
+        .file-color-0 { background: #e53935; }
+        .file-color-1 { background: #2196f3; }
+        .file-color-2 { background: #4caf50; }
+        .file-color-3 { background: #ff9800; }
+        .file-color-4 { background: #9c27b0; }
+        .file-color-5 { background: #00bcd4; }
+        .file-color-6 { background: #795548; }
+        .file-color-7 { background: #607d8b; }
+
+        .empty-state { text-align: center; padding: 50px; color: var(--text-muted); }
+        .empty-state-icon { font-size: 60px; margin-bottom: 15px; opacity: 0.5; }
+
+        /* Final Order Preview */
+        .final-order-section {
+            background: var(--bg-elevated);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .final-order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .final-order-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .final-order-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+
+        .final-order-item {
+            width: 60px; height: 80px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: var(--text-secondary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .final-order-item canvas { width: 100%; height: auto; }
+
+        .final-order-item-badge {
+            position: absolute;
+            top: 2px; left: 2px;
+            width: 16px; height: 16px;
+            border-radius: 50%;
+            color: white;
+            font-size: 8px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Compression Options */
+        .compression-options {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .option-label { font-weight: 500; margin-bottom: 15px; color: var(--text-primary); }
+        .compression-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+        .level-card {
+            padding: 20px 15px;
+            border-radius: var(--radius-md);
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid var(--border-color);
+            background: var(--bg-elevated);
+            transition: var(--transition-normal);
+        }
+
+        .level-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+        .level-card.active { border-color: var(--accent); background: var(--accent-light); }
+        .level-icon { font-size: 28px; margin-bottom: 10px; }
+        .level-name { font-weight: 600; color: var(--text-primary); margin-bottom: 5px; }
+        .level-desc { font-size: 12px; color: var(--text-muted); }
+
+        .file-info-card {
+            background: var(--bg-elevated);
+            padding: 20px;
+            border-radius: var(--radius-md);
+            margin-top: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .file-info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .file-info-row:last-child { border-bottom: none; }
+        .file-info-label { color: var(--text-secondary); }
+        .file-info-value { color: var(--text-primary); font-weight: 500; font-family: 'JetBrains Mono', monospace; }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%; height: 8px;
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 25px 0;
+            display: none;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient-accent);
+            width: 0%;
+            transition: width 0.3s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Loading */
+        .loading { display: none; text-align: center; padding: 40px; }
+        .loading.active { display: block; }
+
+        .spinner {
+            width: 50px; height: 50px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { color: var(--text-secondary); }
+
+        .selection-hint {
+            background: var(--bg-elevated);
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .selection-hint kbd {
+            background: var(--bg-card);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            border: 1px solid var(--border-color);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            .logo-text { font-size: 2em; }
+            .tabs-wrapper { width: 100%; }
+            .tab { padding: 12px 16px; font-size: 13px; flex: 1; justify-content: center; }
+            .pdf-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+            .upload-area { padding: 40px 20px; }
+            .compression-levels { grid-template-columns: 1fr; }
+            .action-buttons { padding: 15px; }
+            .btn { width: 100%; justify-content: center; }
+            .merge-file-card { width: 150px; }
+            .merge-page-item { width: 80px; }
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    <div class="glow-orb"></div>
+    <div class="glow-orb"></div>
+
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon"><img src="https://nonthaphathr.github.io/uploadimg/iconpdf.png" alt="PDF" style="width:36px;height:36px;"></div>
+                <div class="logo-text">PDF <span>Manager</span> Pro</div>
+            </div>
+            <p class="subtitle">แยกหน้า • รวมไฟล์ • บีบอัด | ประมวลผลบนเบราว์เซอร์ ปลอดภัย 100%</p>
+            <p class="developer">พัฒนาโดย <a href="#">ครูนนทพัทธ์ หิรัญเรือง</a></p>
+        </header>
+
+        <div id="alert" class="alert"></div>
+
+        <div class="tabs-container">
+            <div class="tabs-wrapper">
+                <button class="tab active" onclick="switchTab('split')"><span>✂️ แยกหน้า</span></button>
+                <button class="tab" onclick="switchTab('merge')"><span>📎 รวมไฟล์</span></button>
+                <button class="tab" onclick="switchTab('compress')"><span>🗜️ บีบอัด</span></button>
+            </div>
+        </div>
+
+        <!-- แท็บแยกหน้า PDF -->
+        <div id="split-tab" class="tab-content active">
+            <div class="upload-area" id="split-upload" onclick="document.getElementById('split-file-input').click()">
+                <div class="upload-content">
+                    <div class="upload-icon">📄</div>
+                    <div class="upload-text">คลิกหรือลากไฟล์ PDF มาวางที่นี่</div>
+                    <div class="upload-hint">รองรับไฟล์ขนาดไม่เกิน 100 MB</div>
+                </div>
+                <input type="file" id="split-file-input" class="file-input" accept=".pdf" onchange="loadPDFForSplit(this.files[0])">
+            </div>
+
+            <div id="split-loading" class="loading">
+                <div class="spinner"></div>
+                <p class="loading-text">กำลังโหลด PDF...</p>
+            </div>
+
+            <div id="split-stats" class="stats" style="display: none;">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-pages">0</div>
+                    <div class="stat-label">หน้าทั้งหมด</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="selected-pages">0</div>
+                    <div class="stat-label">หน้าที่เลือก</div>
+                </div>
+            </div>
+
+            <div id="split-hint" class="selection-hint" style="display: none;">
+                <span>💡</span>
+                <span>คลิกเพื่อเลือก • <kbd>Shift</kbd> + คลิก เพื่อเลือกหลายหน้า • ลากเพื่อจัดเรียงลำดับ</span>
+            </div>
+
+            <div id="pages-container" class="pdf-grid"></div>
+
+            <div id="split-actions" class="action-buttons" style="display: none;">
+                <button class="btn btn-primary" onclick="selectAllPages()">✅ เลือกทั้งหมด</button>
+                <button class="btn btn-secondary" onclick="clearSelection()">❌ ยกเลิกการเลือก</button>
+                <button class="btn btn-success" onclick="extractSelectedPages()">💾 ดาวน์โหลดหน้าที่เลือก</button>
+                <button class="btn btn-danger" onclick="resetSplit()">🔄 เริ่มใหม่</button>
+            </div>
+        </div>
+
+        <!-- แท็บรวม PDF -->
+        <div id="merge-tab" class="tab-content">
+            <div class="upload-area" onclick="document.getElementById('merge-file-input').click()">
+                <div class="upload-content">
+                    <div class="upload-icon">📎</div>
+                    <div class="upload-text">เลือกไฟล์ PDF หลายๆ ไฟล์เพื่อรวม</div>
+                    <div class="upload-hint">กด Ctrl/Cmd + คลิก เพื่อเลือกหลายไฟล์</div>
+                </div>
+                <input type="file" id="merge-file-input" class="file-input" accept=".pdf" multiple onchange="addPDFsToMerge(this.files)">
+            </div>
+
+            <div class="merge-workspace" id="merge-workspace" style="display: none;">
+                <div class="merge-workspace-header">
+                    <div class="merge-workspace-title"><span>📚</span> พื้นที่รวมไฟล์</div>
+                    <div class="merge-workspace-stats">
+                        <span>📁 ไฟล์: <strong id="merge-file-count">0</strong></span>
+                        <span>📄 หน้ารวม: <strong id="merge-total-pages">0</strong></span>
+                    </div>
+                </div>
+
+                <div class="merge-files-row" id="merge-files-row"></div>
+
+                <div class="merge-pages-preview">
+                    <div class="merge-pages-header">
+                        <div class="merge-pages-title">
+                            <span>📑</span> หน้าทั้งหมดที่จะรวม <strong id="merge-pages-count">(0 หน้า)</strong>
+                        </div>
+                        <div class="merge-pages-actions">
+                            <button class="btn btn-sm btn-secondary" onclick="resetPageOrder()">🔄 รีเซ็ตลำดับ</button>
+                        </div>
+                    </div>
+
+                    <!-- Selection Hint -->
+                    <div class="selection-hint" id="merge-selection-hint" style="display: none;">
+                        <span>💡</span>
+                        <span>คลิกเพื่อเลือก • <kbd>Shift</kbd> + คลิก เลือกช่วง • <kbd>Ctrl</kbd> + คลิก เลือกเพิ่ม/ลด • ลากเพื่อย้าย</span>
+                    </div>
+
+                    <!-- Selection Bar -->
+                    <div class="selection-bar" id="merge-selection-bar">
+                        <div class="selection-info">
+                            <div class="selection-info-icon">✓</div>
+                            <span>เลือก <strong id="merge-selected-count">0</strong> หน้า</span>
+                        </div>
+                        <div class="selection-actions">
+                            <button class="btn btn-sm btn-info" onclick="moveSelectedToStart()">⬆️ ย้ายไปต้น</button>
+                            <button class="btn btn-sm btn-info" onclick="moveSelectedToEnd()">⬇️ ย้ายไปท้าย</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteSelectedPages()">🗑️ ลบที่เลือก</button>
+                            <button class="btn btn-sm btn-secondary" onclick="clearMergeSelection()">✖️ ยกเลิก</button>
+                        </div>
+                    </div>
+
+                    <div class="merge-pages-grid" id="merge-pages-grid">
+                        <div class="empty-state" style="width: 100%;">
+                            <div class="empty-state-icon">📋</div>
+                            <p>เพิ่มไฟล์ PDF เพื่อเริ่มจัดการหน้า</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="final-order-section" id="final-order-section" style="display: none;">
+                    <div class="final-order-header">
+                        <div class="final-order-title"><span>📋</span> ลำดับสุดท้าย</div>
+                    </div>
+                    <div class="final-order-grid" id="final-order-grid"></div>
+                </div>
+            </div>
+
+            <div id="merge-empty" class="merge-workspace">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <p>ยังไม่มีไฟล์ในรายการ</p>
+                    <p style="font-size: 13px; margin-top: 8px;">เพิ่มไฟล์ PDF เพื่อเริ่มรวมไฟล์</p>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-success" onclick="mergePDFs()" id="merge-btn" disabled>🔗 รวม PDF</button>
+                <button class="btn btn-danger" onclick="clearMergeList()">🗑️ ล้างทั้งหมด</button>
+            </div>
+        </div>
+
+        <!-- แท็บบีบอัด PDF -->
+        <div id="compress-tab" class="tab-content">
+            <div class="upload-area" onclick="document.getElementById('compress-file-input').click()">
+                <div class="upload-content">
+                    <div class="upload-icon">🗜️</div>
+                    <div class="upload-text">เลือกไฟล์ PDF ที่ต้องการบีบอัด</div>
+                    <div class="upload-hint">ลดขนาดไฟล์โดยยังคงคุณภาพที่ดี</div>
+                </div>
+                <input type="file" id="compress-file-input" class="file-input" accept=".pdf" onchange="loadPDFForCompress(this.files[0])">
+            </div>
+
+            <div class="compression-options" id="compress-options" style="display: none;">
+                <div class="option-label">📐 เลือกระดับการบีบอัด</div>
+                <div class="compression-levels">
+                    <div class="level-card" onclick="setCompressionLevel('low')" id="level-low">
+                        <div class="level-icon">🔵</div>
+                        <div class="level-name">คุณภาพสูง</div>
+                        <div class="level-desc">ลดขนาด 20-30%</div>
+                    </div>
+                    <div class="level-card active" onclick="setCompressionLevel('medium')" id="level-medium">
+                        <div class="level-icon">🟡</div>
+                        <div class="level-name">สมดุล</div>
+                        <div class="level-desc">ลดขนาด 40-60%</div>
+                    </div>
+                    <div class="level-card" onclick="setCompressionLevel('high')" id="level-high">
+                        <div class="level-icon">🔴</div>
+                        <div class="level-name">ไฟล์เล็ก</div>
+                        <div class="level-desc">ลดขนาด 60-80%</div>
+                    </div>
+                </div>
+
+                <div class="file-info-card">
+                    <div class="file-info-row">
+                        <span class="file-info-label">📄 ชื่อไฟล์</span>
+                        <span class="file-info-value" id="original-name">-</span>
+                    </div>
+                    <div class="file-info-row">
+                        <span class="file-info-label">📦 ขนาดไฟล์</span>
+                        <span class="file-info-value" id="original-size">-</span>
+                    </div>
+                    <div class="file-info-row">
+                        <span class="file-info-label">📑 จำนวนหน้า</span>
+                        <span class="file-info-value" id="original-pages">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons" id="compress-actions" style="display: none;">
+                <button class="btn btn-success" onclick="compressPDF()">🗜️ บีบอัดเลย</button>
+                <button class="btn btn-danger" onclick="resetCompress()">🔄 เริ่มใหม่</button>
+            </div>
+
+            <div id="compress-loading" class="loading">
+                <div class="spinner"></div>
+                <p class="loading-text">กำลังบีบอัด PDF...</p>
+            </div>
+        </div>
+
+        <div class="progress-bar" id="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-text" id="progress-text" style="display: none;">0%</div>
+
+        <footer class="footer">
+            <p>PDF Manager Pro © 2024 | พัฒนาโดย ครูนนทพัทธ์ หิรัญเรือง</p>
+            <p style="margin-top: 5px;">ประมวลผลทั้งหมดบนเบราว์เซอร์ ไฟล์ของคุณไม่ถูกอัปโหลดไปที่ใด</p>
+        </footer>
+    </div>
+
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        // ========== GLOBAL VARIABLES ==========
+        let currentPDF = null;
+        let currentPDFArrayBuffer = null;
+        let selectedPages = new Set();
+        let pageOrder = [];
+        let lastSelectedPage = null;
+        
+        // Merge variables
+        let mergeFiles = [];
+        let mergePagesList = [];
+        let activeFileIndex = -1;
+        
+        // NEW: Merge page selection
+        let selectedMergePages = new Set(); // Set of indices in mergePagesList
+        let lastSelectedMergePage = null;
+        
+        let compressFile = null;
+        let compressFileArrayBuffer = null;
+        let compressionLevel = 'medium';
+
+        // ========== TAB SWITCHING ==========
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.closest('.tab').classList.add('active');
+            hideAlert();
+        }
+
+        // ========== ALERT ==========
+        function showAlert(message, type = 'info') {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = 'alert ' + type;
+            setTimeout(() => alert.classList.add('show'), 10);
+            setTimeout(() => hideAlert(), 4000);
+        }
+
+        function hideAlert() {
+            document.getElementById('alert').classList.remove('show');
+        }
+
+        // ========== SPLIT TAB (Same as before) ==========
+        const splitUpload = document.getElementById('split-upload');
+        
+        splitUpload.addEventListener('dragover', (e) => { e.preventDefault(); splitUpload.classList.add('dragover'); });
+        splitUpload.addEventListener('dragleave', () => splitUpload.classList.remove('dragover'));
+        splitUpload.addEventListener('drop', (e) => {
+            e.preventDefault();
+            splitUpload.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type === 'application/pdf') {
+                loadPDFForSplit(files[0]);
+            } else {
+                showAlert('กรุณาเลือกไฟล์ PDF เท่านั้น', 'error');
+            }
+        });
+
+        async function loadPDFForSplit(file) {
+            if (!file || file.type !== 'application/pdf') { showAlert('กรุณาเลือกไฟล์ PDF', 'error'); return; }
+
+            document.getElementById('split-loading').classList.add('active');
+            document.getElementById('pages-container').innerHTML = '';
+            document.getElementById('split-actions').style.display = 'none';
+            document.getElementById('split-stats').style.display = 'none';
+            document.getElementById('split-hint').style.display = 'none';
+            
+            showProgress('กำลังอ่านไฟล์...');
+            updateProgress(5);
+
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                updateProgress(15);
+                currentPDFArrayBuffer = arrayBuffer.slice(0);
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                currentPDF = pdf;
+                selectedPages.clear();
+                pageOrder = [];
+                lastSelectedPage = null;
+
+                for (let i = 1; i <= pdf.numPages; i++) pageOrder.push(i);
+
+                document.getElementById('total-pages').textContent = pdf.numPages;
+                document.getElementById('selected-pages').textContent = '0';
+                document.getElementById('split-stats').style.display = 'grid';
+                document.getElementById('split-hint').style.display = 'flex';
+
+                const container = document.getElementById('pages-container');
+                container.innerHTML = '';
+                
+                updateProgress(20);
+
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+                    const viewport = page.getViewport({ scale: 1.2 });
+                    canvas.width = viewport.width;
+                    canvas.height = viewport.height;
+                    await page.render({ canvasContext: context, viewport }).promise;
+
+                    const pageDiv = document.createElement('div');
+                    pageDiv.className = 'pdf-page';
+                    pageDiv.dataset.pageNum = i;
+                    pageDiv.draggable = true;
+                    pageDiv.onclick = (e) => handlePageClick(i, e);
+                    pageDiv.addEventListener('dragstart', handlePageDragStart);
+                    pageDiv.addEventListener('dragend', handlePageDragEnd);
+                    pageDiv.addEventListener('dragover', handlePageDragOver);
+                    pageDiv.addEventListener('drop', handlePageDrop);
+                    pageDiv.addEventListener('dragleave', handlePageDragLeave);
+
+                    const checkboxWrapper = document.createElement('div');
+                    checkboxWrapper.className = 'checkbox-wrapper';
+                    checkboxWrapper.onclick = (e) => e.stopPropagation();
+                    
+                    const customCheckbox = document.createElement('div');
+                    customCheckbox.className = 'custom-checkbox';
+                    customCheckbox.onclick = (e) => { e.stopPropagation(); handlePageClick(i, e); };
+                    customCheckbox.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+                    checkboxWrapper.appendChild(customCheckbox);
+
+                    const pageNumber = document.createElement('div');
+                    pageNumber.className = 'page-number';
+                    pageNumber.textContent = `หน้า ${i}`;
+
+                    pageDiv.appendChild(checkboxWrapper);
+                    pageDiv.appendChild(canvas);
+                    pageDiv.appendChild(pageNumber);
+                    container.appendChild(pageDiv);
+                    
+                    updateProgress(20 + (i / pdf.numPages) * 80);
+                }
+
+                document.getElementById('split-loading').classList.remove('active');
+                document.getElementById('split-actions').style.display = 'flex';
+                hideProgress();
+                showAlert(`โหลด PDF สำเร็จ (${pdf.numPages} หน้า)`, 'success');
+            } catch (error) {
+                document.getElementById('split-loading').classList.remove('active');
+                hideProgress();
+                showAlert('เกิดข้อผิดพลาด: ' + error.message, 'error');
+            }
+        }
+
+        function handlePageClick(pageNum, event) {
+            if (event.shiftKey && lastSelectedPage !== null) {
+                const start = Math.min(lastSelectedPage, pageNum);
+                const end = Math.max(lastSelectedPage, pageNum);
+                for (let i = start; i <= end; i++) {
+                    selectedPages.add(i);
+                    updatePageVisual(i, true);
+                }
+            } else {
+                if (selectedPages.has(pageNum)) {
+                    selectedPages.delete(pageNum);
+                    updatePageVisual(pageNum, false);
+                } else {
+                    selectedPages.add(pageNum);
+                    updatePageVisual(pageNum, true);
+                }
+                lastSelectedPage = pageNum;
+            }
+            updateSelectedCount();
+            updateOrderBadges();
+        }
+
+        function updatePageVisual(pageNum, isSelected) {
+            const pageDiv = document.querySelector(`.pdf-page[data-page-num="${pageNum}"]`);
+            const checkbox = pageDiv?.querySelector('.custom-checkbox');
+            if (pageDiv) {
+                pageDiv.classList.toggle('selected', isSelected);
+                checkbox?.classList.toggle('checked', isSelected);
+            }
+        }
+
+        function updateSelectedCount() { document.getElementById('selected-pages').textContent = selectedPages.size; }
+
+        function updateOrderBadges() {
+            document.querySelectorAll('#pages-container .order-badge').forEach(b => b.remove());
+            let order = 1;
+            pageOrder.forEach(pageNum => {
+                if (selectedPages.has(pageNum)) {
+                    const pageDiv = document.querySelector(`.pdf-page[data-page-num="${pageNum}"]`);
+                    if (pageDiv) {
+                        const badge = document.createElement('div');
+                        badge.className = 'order-badge';
+                        badge.textContent = order++;
+                        pageDiv.appendChild(badge);
+                    }
+                }
+            });
+        }
+
+        let draggedPage = null;
+
+        function handlePageDragStart(e) { draggedPage = this; this.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; }
+        function handlePageDragEnd() { this.classList.remove('dragging'); document.querySelectorAll('.pdf-page').forEach(p => p.classList.remove('drag-over')); draggedPage = null; }
+        function handlePageDragOver(e) { e.preventDefault(); if (draggedPage !== this) this.classList.add('drag-over'); }
+        function handlePageDragLeave() { this.classList.remove('drag-over'); }
+        function handlePageDrop(e) {
+            e.preventDefault();
+            this.classList.remove('drag-over');
+            if (draggedPage && draggedPage !== this) {
+                const draggedNum = parseInt(draggedPage.dataset.pageNum);
+                const targetNum = parseInt(this.dataset.pageNum);
+                const draggedIndex = pageOrder.indexOf(draggedNum);
+                const targetIndex = pageOrder.indexOf(targetNum);
+                pageOrder.splice(draggedIndex, 1);
+                pageOrder.splice(targetIndex, 0, draggedNum);
+                reorderPagesInDOM();
+                updateOrderBadges();
+            }
+        }
+
+        function reorderPagesInDOM() {
+            const container = document.getElementById('pages-container');
+            pageOrder.forEach(pageNum => {
+                const pageDiv = document.querySelector(`.pdf-page[data-page-num="${pageNum}"]`);
+                if (pageDiv) container.appendChild(pageDiv);
+            });
+        }
+
+        function selectAllPages() {
+            if (!currentPDF) return;
+            selectedPages.clear();
+            for (let i = 1; i <= currentPDF.numPages; i++) { selectedPages.add(i); updatePageVisual(i, true); }
+            updateSelectedCount();
+            updateOrderBadges();
+            showAlert('เลือกทุกหน้าแล้ว', 'success');
+        }
+
+        function clearSelection() {
+            selectedPages.forEach(pageNum => updatePageVisual(pageNum, false));
+            selectedPages.clear();
+            lastSelectedPage = null;
+            updateSelectedCount();
+            updateOrderBadges();
+            showAlert('ยกเลิกการเลือกแล้ว', 'info');
+        }
+
+        async function extractSelectedPages() {
+            if (selectedPages.size === 0) { showAlert('กรุณาเลือกหน้าที่ต้องการ', 'error'); return; }
+            try {
+                showProgress('กำลังสร้าง PDF...');
+                updateProgress(10);
+                const pdfDoc = await PDFLib.PDFDocument.load(currentPDFArrayBuffer);
+                const newPdfDoc = await PDFLib.PDFDocument.create();
+                const orderedSelectedPages = pageOrder.filter(p => selectedPages.has(p));
+                for (let i = 0; i < orderedSelectedPages.length; i++) {
+                    const [page] = await newPdfDoc.copyPages(pdfDoc, [orderedSelectedPages[i] - 1]);
+                    newPdfDoc.addPage(page);
+                    updateProgress(10 + (i / orderedSelectedPages.length) * 80);
+                }
+                const pdfBytes = await newPdfDoc.save();
+                downloadFile(pdfBytes, `extracted_${orderedSelectedPages.length}_pages.pdf`);
+                hideProgress();
+                showAlert(`ดาวน์โหลดสำเร็จ (${orderedSelectedPages.length} หน้า)`, 'success');
+            } catch (error) { hideProgress(); showAlert('เกิดข้อผิดพลาด: ' + error.message, 'error'); }
+        }
+
+        function resetSplit() {
+            currentPDF = null; currentPDFArrayBuffer = null; selectedPages.clear(); pageOrder = [];
+            document.getElementById('pages-container').innerHTML = '';
+            document.getElementById('split-actions').style.display = 'none';
+            document.getElementById('split-stats').style.display = 'none';
+            document.getElementById('split-hint').style.display = 'none';
+            document.getElementById('split-file-input').value = '';
+            showAlert('รีเซ็ตเรียบร้อย', 'info');
+        }
+
+        // ========== MERGE TAB ==========
+
+        async function addPDFsToMerge(files) {
+            const pdfFiles = Array.from(files).filter(f => f.type === 'application/pdf');
+            if (pdfFiles.length === 0) { showAlert('กรุณาเลือกไฟล์ PDF', 'error'); return; }
+
+            showProgress('กำลังโหลดไฟล์...');
+            let totalPages = 0;
+            let processedPages = 0;
+            
+            // First pass: count total pages
+            for (const file of pdfFiles) {
+                try {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer.slice(0) }).promise;
+                    totalPages += pdf.numPages;
+                } catch (e) {}
+            }
+            
+            updateProgress(10);
+            let fileIndex = 0;
+
+            for (const file of pdfFiles) {
+                try {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer.slice(0) }).promise;
+                    
+                    const firstPage = await pdf.getPage(1);
+                    const thumbCanvas = document.createElement('canvas');
+                    const thumbContext = thumbCanvas.getContext('2d');
+                    const thumbViewport = firstPage.getViewport({ scale: 0.5 });
+                    thumbCanvas.width = thumbViewport.width;
+                    thumbCanvas.height = thumbViewport.height;
+                    await firstPage.render({ canvasContext: thumbContext, viewport: thumbViewport }).promise;
+
+                    const pages = [];
+                    for (let i = 1; i <= pdf.numPages; i++) {
+                        const page = await pdf.getPage(i);
+                        const canvas = document.createElement('canvas');
+                        const context = canvas.getContext('2d');
+                        const viewport = page.getViewport({ scale: 0.6 });
+                        canvas.width = viewport.width;
+                        canvas.height = viewport.height;
+                        await page.render({ canvasContext: context, viewport }).promise;
+                        pages.push({ pageNum: i, canvas });
+                        
+                        processedPages++;
+                        updateProgress(10 + (processedPages / totalPages) * 85);
+                    }
+
+                    const newFileIndex = mergeFiles.length;
+                    mergeFiles.push({ file, arrayBuffer: arrayBuffer.slice(0), numPages: pdf.numPages, thumbnail: thumbCanvas, pages });
+
+                    pages.forEach(p => {
+                        mergePagesList.push({ fileIndex: newFileIndex, pageNum: p.pageNum, canvas: p.canvas });
+                    });
+                } catch (error) {
+                    showAlert(`ไม่สามารถโหลด ${file.name}`, 'error');
+                }
+                fileIndex++;
+            }
+
+            hideProgress();
+            updateMergeUI();
+            showAlert(`เพิ่ม ${pdfFiles.length} ไฟล์เรียบร้อย`, 'success');
+        }
+
+        function updateMergeUI() {
+            const hasFiles = mergeFiles.length > 0;
+            document.getElementById('merge-workspace').style.display = hasFiles ? 'block' : 'none';
+            document.getElementById('merge-empty').style.display = hasFiles ? 'none' : 'block';
+            document.getElementById('merge-btn').disabled = mergePagesList.length === 0;
+            document.getElementById('merge-selection-hint').style.display = hasFiles ? 'flex' : 'none';
+
+            document.getElementById('merge-file-count').textContent = mergeFiles.length;
+            document.getElementById('merge-total-pages').textContent = mergePagesList.length;
+            document.getElementById('merge-pages-count').textContent = `(${mergePagesList.length} หน้า)`;
+
+            renderFileCards();
+            renderMergePagesGrid();
+            updateMergeSelectionBar();
+        }
+
+        function renderFileCards() {
+            const container = document.getElementById('merge-files-row');
+            container.innerHTML = '';
+
+            mergeFiles.forEach((fileData, index) => {
+                const card = document.createElement('div');
+                card.className = 'merge-file-card' + (activeFileIndex === index ? ' active' : '');
+                card.dataset.fileIndex = index;
+                card.onclick = () => setActiveFile(index);
+                card.addEventListener('dragover', handleFileCardDragOver);
+                card.addEventListener('dragleave', handleFileCardDragLeave);
+                card.addEventListener('drop', (e) => handleFileCardDrop(e, index));
+
+                const pagesInList = mergePagesList.filter(p => p.fileIndex === index).length;
+
+                card.innerHTML = `
+                    <button class="merge-file-delete" onclick="event.stopPropagation(); removeFile(${index})">×</button>
+                    <div class="merge-file-thumb"><div class="merge-file-thumb-overlay"><span>คลิกเพื่อดู</span></div></div>
+                    <div class="merge-file-name" title="${fileData.file.name}">${fileData.file.name}</div>
+                    <div class="merge-file-info">
+                        <span>${formatFileSize(fileData.file.size)}</span>
+                        <span class="merge-file-pages-badge">${pagesInList}/${fileData.numPages}</span>
+                    </div>
+                `;
+
+                const thumbContainer = card.querySelector('.merge-file-thumb');
+                thumbContainer.insertBefore(fileData.thumbnail.cloneNode(true), thumbContainer.firstChild);
+                container.appendChild(card);
+            });
+        }
+
+        function setActiveFile(index) { activeFileIndex = activeFileIndex === index ? -1 : index; renderFileCards(); }
+
+        function handleFileCardDragOver(e) { e.preventDefault(); this.classList.add('drag-over-file'); }
+        function handleFileCardDragLeave() { this.classList.remove('drag-over-file'); }
+        function handleFileCardDrop(e, targetFileIndex) {
+            e.preventDefault();
+            this.classList.remove('drag-over-file');
+            
+            // Move selected pages to this file group
+            if (selectedMergePages.size > 0) {
+                const sortedIndices = Array.from(selectedMergePages).sort((a, b) => b - a);
+                const movedPages = sortedIndices.map(i => mergePagesList[i]);
+                sortedIndices.forEach(i => mergePagesList.splice(i, 1));
+                
+                let insertIndex = mergePagesList.length;
+                for (let i = mergePagesList.length - 1; i >= 0; i--) {
+                    if (mergePagesList[i].fileIndex === targetFileIndex) { insertIndex = i + 1; break; }
+                }
+                
+                movedPages.reverse().forEach(p => mergePagesList.splice(insertIndex, 0, p));
+                clearMergeSelection();
+                updateMergeUI();
+                return;
+            }
+
+            const dragData = e.dataTransfer.getData('text/plain');
+            if (!dragData) return;
+            
+            const dragIndex = parseInt(dragData);
+            if (isNaN(dragIndex)) return;
+            
+            const [draggedPage] = mergePagesList.splice(dragIndex, 1);
+            
+            let insertIndex = mergePagesList.length;
+            for (let i = mergePagesList.length - 1; i >= 0; i--) {
+                if (mergePagesList[i].fileIndex === targetFileIndex) { insertIndex = i + 1; break; }
+            }
+            
+            mergePagesList.splice(insertIndex, 0, draggedPage);
+            updateMergeUI();
+        }
+
+        function renderMergePagesGrid() {
+            const container = document.getElementById('merge-pages-grid');
+            container.innerHTML = '';
+
+            if (mergePagesList.length === 0) {
+                container.innerHTML = `<div class="empty-state" style="width: 100%;"><div class="empty-state-icon">📋</div><p>ยังไม่มีหน้าในรายการ</p></div>`;
+                return;
+            }
+
+            container.addEventListener('dragover', handleGridDragOver);
+            container.addEventListener('dragleave', handleGridDragLeave);
+            container.addEventListener('drop', handleGridDrop);
+
+            mergePagesList.forEach((pageData, index) => {
+                const fileData = mergeFiles[pageData.fileIndex];
+                const colorClass = `file-color-${pageData.fileIndex % 8}`;
+                const isSelected = selectedMergePages.has(index);
+                
+                const item = document.createElement('div');
+                item.className = 'merge-page-item' + (isSelected ? ' selected-merge' : '');
+                item.draggable = true;
+                item.dataset.index = index;
+                item.dataset.fileIndex = pageData.fileIndex;
+                item.dataset.pageNum = pageData.pageNum;
+
+                // Click handler with Shift/Ctrl support
+                item.onclick = (e) => handleMergePageClick(index, e);
+                
+                item.addEventListener('dragstart', handleMergePageDragStart);
+                item.addEventListener('dragend', handleMergePageDragEnd);
+                item.addEventListener('dragover', handleMergePageDragOver);
+                item.addEventListener('dragleave', handleMergePageDragLeave);
+                item.addEventListener('drop', handleMergePageDrop);
+
+                const sourceLabel = document.createElement('div');
+                sourceLabel.className = `merge-page-item-source ${colorClass}`;
+                sourceLabel.textContent = `F${pageData.fileIndex + 1}`;
+                sourceLabel.title = fileData.file.name;
+
+                // Checkbox
+                const checkbox = document.createElement('div');
+                checkbox.className = 'merge-page-item-checkbox';
+                checkbox.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+                checkbox.onclick = (e) => { e.stopPropagation(); handleMergePageClick(index, e); };
+
+                const canvasClone = pageData.canvas.cloneNode(true);
+                const ctx = canvasClone.getContext('2d');
+                ctx.drawImage(pageData.canvas, 0, 0);
+
+                const info = document.createElement('div');
+                info.className = 'merge-page-item-info';
+                info.innerHTML = `
+                    <span class="merge-page-item-num">P${pageData.pageNum}</span>
+                    <button class="merge-page-item-delete" onclick="event.stopPropagation(); removePage(${index})">×</button>
+                `;
+
+                item.appendChild(sourceLabel);
+                item.appendChild(checkbox);
+                item.appendChild(canvasClone);
+                item.appendChild(info);
+                container.appendChild(item);
+            });
+
+            document.getElementById('final-order-section').style.display = mergePagesList.length > 0 ? 'block' : 'none';
+            renderFinalOrder();
+        }
+
+        // ========== MERGE PAGE SELECTION (NEW) ==========
+
+        function handleMergePageClick(index, event) {
+            if (event.shiftKey && lastSelectedMergePage !== null) {
+                // Shift+Click: Select range
+                const start = Math.min(lastSelectedMergePage, index);
+                const end = Math.max(lastSelectedMergePage, index);
+                for (let i = start; i <= end; i++) {
+                    selectedMergePages.add(i);
+                }
+            } else if (event.ctrlKey || event.metaKey) {
+                // Ctrl/Cmd+Click: Toggle individual
+                if (selectedMergePages.has(index)) {
+                    selectedMergePages.delete(index);
+                } else {
+                    selectedMergePages.add(index);
+                }
+                lastSelectedMergePage = index;
+            } else {
+                // Normal click: Select only this one (or deselect if already selected alone)
+                if (selectedMergePages.size === 1 && selectedMergePages.has(index)) {
+                    selectedMergePages.clear();
+                } else {
+                    selectedMergePages.clear();
+                    selectedMergePages.add(index);
+                }
+                lastSelectedMergePage = index;
+            }
+
+            updateMergePageVisuals();
+            updateMergeSelectionBar();
+        }
+
+        function updateMergePageVisuals() {
+            document.querySelectorAll('.merge-page-item').forEach((item, index) => {
+                const isSelected = selectedMergePages.has(index);
+                item.classList.toggle('selected-merge', isSelected);
+            });
+        }
+
+        function updateMergeSelectionBar() {
+            const bar = document.getElementById('merge-selection-bar');
+            const count = selectedMergePages.size;
+            document.getElementById('merge-selected-count').textContent = count;
+            
+            if (count > 0) {
+                bar.classList.add('show');
+            } else {
+                bar.classList.remove('show');
+            }
+        }
+
+        function clearMergeSelection() {
+            selectedMergePages.clear();
+            lastSelectedMergePage = null;
+            updateMergePageVisuals();
+            updateMergeSelectionBar();
+        }
+
+        function deleteSelectedPages() {
+            if (selectedMergePages.size === 0) return;
+            
+            const sortedIndices = Array.from(selectedMergePages).sort((a, b) => b - a);
+            sortedIndices.forEach(i => mergePagesList.splice(i, 1));
+            
+            clearMergeSelection();
+            updateMergeUI();
+            showAlert(`ลบ ${sortedIndices.length} หน้าแล้ว`, 'info');
+        }
+
+        function moveSelectedToStart() {
+            if (selectedMergePages.size === 0) return;
+            
+            const sortedIndices = Array.from(selectedMergePages).sort((a, b) => a - b);
+            const movedPages = sortedIndices.map(i => mergePagesList[i]);
+            
+            // Remove from original positions (reverse order)
+            Array.from(selectedMergePages).sort((a, b) => b - a).forEach(i => {
+                mergePagesList.splice(i, 1);
+            });
+            
+            // Insert at beginning
+            movedPages.forEach((p, i) => mergePagesList.splice(i, 0, p));
+            
+            // Update selection indices
+            selectedMergePages.clear();
+            movedPages.forEach((_, i) => selectedMergePages.add(i));
+            
+            updateMergeUI();
+            showAlert('ย้ายไปต้นรายการแล้ว', 'success');
+        }
+
+        function moveSelectedToEnd() {
+            if (selectedMergePages.size === 0) return;
+            
+            const sortedIndices = Array.from(selectedMergePages).sort((a, b) => a - b);
+            const movedPages = sortedIndices.map(i => mergePagesList[i]);
+            
+            // Remove from original positions (reverse order)
+            Array.from(selectedMergePages).sort((a, b) => b - a).forEach(i => {
+                mergePagesList.splice(i, 1);
+            });
+            
+            // Insert at end
+            const startIndex = mergePagesList.length;
+            movedPages.forEach(p => mergePagesList.push(p));
+            
+            // Update selection indices
+            selectedMergePages.clear();
+            movedPages.forEach((_, i) => selectedMergePages.add(startIndex + i));
+            
+            updateMergeUI();
+            showAlert('ย้ายไปท้ายรายการแล้ว', 'success');
+        }
+
+        // ========== MERGE DRAG & DROP ==========
+
+        let draggedMergePage = null;
+        let draggedIndices = [];
+
+        function handleMergePageDragStart(e) {
+            const index = parseInt(this.dataset.index);
+            
+            // If dragging a selected item, drag all selected
+            if (selectedMergePages.has(index) && selectedMergePages.size > 1) {
+                draggedIndices = Array.from(selectedMergePages).sort((a, b) => a - b);
+            } else {
+                draggedIndices = [index];
+            }
+            
+            draggedMergePage = this;
+            this.classList.add('dragging');
+            e.dataTransfer.setData('text/plain', index.toString());
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleMergePageDragEnd() {
+            this.classList.remove('dragging');
+            document.querySelectorAll('.merge-page-item').forEach(p => {
+                p.classList.remove('drag-over', 'drag-over-left', 'drag-over-right');
+            });
+            document.getElementById('merge-pages-grid').classList.remove('drag-over');
+            draggedMergePage = null;
+            draggedIndices = [];
+        }
+
+        function handleMergePageDragOver(e) {
+            e.preventDefault();
+            if (draggedMergePage && draggedMergePage !== this) {
+                const rect = this.getBoundingClientRect();
+                const midX = rect.left + rect.width / 2;
+                this.classList.remove('drag-over-left', 'drag-over-right');
+                if (e.clientX < midX) {
+                    this.classList.add('drag-over-left');
+                } else {
+                    this.classList.add('drag-over-right');
+                }
+            }
+        }
+
+        function handleMergePageDragLeave() {
+            this.classList.remove('drag-over-left', 'drag-over-right');
+        }
+
+        function handleMergePageDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            this.classList.remove('drag-over-left', 'drag-over-right');
+
+            if (draggedMergePage && draggedMergePage !== this) {
+                let targetIndex = parseInt(this.dataset.index);
+                const rect = this.getBoundingClientRect();
+                const midX = rect.left + rect.width / 2;
+                const insertAfter = e.clientX >= midX;
+
+                // Get pages to move
+                const pagesToMove = draggedIndices.map(i => mergePagesList[i]);
+                
+                // Remove from original positions (reverse order)
+                [...draggedIndices].sort((a, b) => b - a).forEach(i => {
+                    mergePagesList.splice(i, 1);
+                });
+                
+                // Recalculate target index after removal
+                let removedBefore = draggedIndices.filter(i => i < targetIndex).length;
+                targetIndex -= removedBefore;
+                if (insertAfter) targetIndex++;
+
+                // Insert pages
+                pagesToMove.forEach((p, i) => {
+                    mergePagesList.splice(targetIndex + i, 0, p);
+                });
+
+                // Update selection
+                selectedMergePages.clear();
+                pagesToMove.forEach((_, i) => selectedMergePages.add(targetIndex + i));
+
+                updateMergeUI();
+            }
+        }
+
+        function handleGridDragOver(e) { e.preventDefault(); this.classList.add('drag-over'); }
+        function handleGridDragLeave(e) { if (!this.contains(e.relatedTarget)) this.classList.remove('drag-over'); }
+        function handleGridDrop(e) { e.preventDefault(); this.classList.remove('drag-over'); }
+
+        function renderFinalOrder() {
+            const container = document.getElementById('final-order-grid');
+            container.innerHTML = '';
+
+            mergePagesList.forEach((pageData, index) => {
+                const colorClass = `file-color-${pageData.fileIndex % 8}`;
+                const item = document.createElement('div');
+                item.className = 'final-order-item';
+                
+                const badge = document.createElement('div');
+                badge.className = `final-order-item-badge ${colorClass}`;
+                badge.textContent = index + 1;
+                
+                const miniCanvas = document.createElement('canvas');
+                const ctx = miniCanvas.getContext('2d');
+                miniCanvas.width = 60;
+                miniCanvas.height = 80;
+                ctx.drawImage(pageData.canvas, 0, 0, 60, 80);
+                
+                item.appendChild(badge);
+                item.appendChild(miniCanvas);
+                container.appendChild(item);
+            });
+        }
+
+        function removePage(index) {
+            mergePagesList.splice(index, 1);
+            selectedMergePages.delete(index);
+            // Adjust selection indices
+            const newSelection = new Set();
+            selectedMergePages.forEach(i => {
+                if (i > index) newSelection.add(i - 1);
+                else newSelection.add(i);
+            });
+            selectedMergePages = newSelection;
+            updateMergeUI();
+            showAlert('ลบหน้าแล้ว', 'info');
+        }
+
+        function removeFile(fileIndex) {
+            mergePagesList = mergePagesList.filter(p => p.fileIndex !== fileIndex);
+            mergePagesList.forEach(p => { if (p.fileIndex > fileIndex) p.fileIndex--; });
+            mergeFiles.splice(fileIndex, 1);
+            if (activeFileIndex === fileIndex) activeFileIndex = -1;
+            else if (activeFileIndex > fileIndex) activeFileIndex--;
+            clearMergeSelection();
+            updateMergeUI();
+            showAlert('ลบไฟล์แล้ว', 'info');
+        }
+
+        function resetPageOrder() {
+            mergePagesList = [];
+            mergeFiles.forEach((fileData, fileIndex) => {
+                fileData.pages.forEach(p => {
+                    mergePagesList.push({ fileIndex, pageNum: p.pageNum, canvas: p.canvas });
+                });
+            });
+            clearMergeSelection();
+            updateMergeUI();
+            showAlert('รีเซ็ตลำดับแล้ว', 'info');
+        }
+
+        function clearMergeList() {
+            mergeFiles = [];
+            mergePagesList = [];
+            activeFileIndex = -1;
+            clearMergeSelection();
+            updateMergeUI();
+            document.getElementById('merge-file-input').value = '';
+            showAlert('ล้างทั้งหมดแล้ว', 'info');
+        }
+
+        async function mergePDFs() {
+            if (mergePagesList.length === 0) { showAlert('ไม่มีหน้าที่จะรวม', 'error'); return; }
+            try {
+                showProgress('กำลังรวม PDF...');
+                const mergedPdf = await PDFLib.PDFDocument.create();
+                const pdfDocs = [];
+                for (const fileData of mergeFiles) {
+                    const doc = await PDFLib.PDFDocument.load(fileData.arrayBuffer);
+                    pdfDocs.push(doc);
+                }
+                for (let i = 0; i < mergePagesList.length; i++) {
+                    updateProgress((i / mergePagesList.length) * 90);
+                    const pageData = mergePagesList[i];
+                    const srcDoc = pdfDocs[pageData.fileIndex];
+                    const [page] = await mergedPdf.copyPages(srcDoc, [pageData.pageNum - 1]);
+                    mergedPdf.addPage(page);
+                }
+                updateProgress(95);
+                const mergedPdfBytes = await mergedPdf.save();
+                updateProgress(100);
+                downloadFile(mergedPdfBytes, `merged_${mergePagesList.length}_pages.pdf`);
+                hideProgress();
+                showAlert(`รวม PDF สำเร็จ (${mergePagesList.length} หน้า)`, 'success');
+            } catch (error) { hideProgress(); showAlert('เกิดข้อผิดพลาด: ' + error.message, 'error'); }
+        }
+
+        // ========== COMPRESS TAB ==========
+
+        function setCompressionLevel(level) {
+            compressionLevel = level;
+            document.querySelectorAll('.level-card').forEach(c => c.classList.remove('active'));
+            document.getElementById('level-' + level).classList.add('active');
+        }
+
+        async function loadPDFForCompress(file) {
+            if (!file || file.type !== 'application/pdf') { showAlert('กรุณาเลือกไฟล์ PDF', 'error'); return; }
+            try {
+                showProgress('กำลังอ่านไฟล์...');
+                updateProgress(20);
+                const arrayBuffer = await file.arrayBuffer();
+                updateProgress(50);
+                compressFileArrayBuffer = arrayBuffer.slice(0);
+                compressFile = file;
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                updateProgress(90);
+                document.getElementById('original-size').textContent = formatFileSize(file.size);
+                document.getElementById('original-name').textContent = file.name;
+                document.getElementById('original-pages').textContent = pdf.numPages + ' หน้า';
+                document.getElementById('compress-options').style.display = 'block';
+                document.getElementById('compress-actions').style.display = 'flex';
+                hideProgress();
+                showAlert('พร้อมบีบอัดไฟล์', 'info');
+            } catch (error) { hideProgress(); showAlert('ไม่สามารถโหลดไฟล์', 'error'); }
+        }
+
+        async function compressPDF() {
+            if (!compressFile) { showAlert('กรุณาเลือกไฟล์', 'error'); return; }
+            try {
+                document.getElementById('compress-loading').classList.add('active');
+                showProgress('กำลังบีบอัด...');
+                let quality, scale;
+                switch (compressionLevel) {
+                    case 'low': quality = 0.85; scale = 0.9; break;
+                    case 'medium': quality = 0.6; scale = 0.7; break;
+                    case 'high': quality = 0.3; scale = 0.5; break;
+                    default: quality = 0.6; scale = 0.7;
+                }
+                const pdfDoc = await pdfjsLib.getDocument({ data: compressFileArrayBuffer.slice(0) }).promise;
+                const newPdfDoc = await PDFLib.PDFDocument.create();
+                for (let i = 1; i <= pdfDoc.numPages; i++) {
+                    updateProgress((i / pdfDoc.numPages) * 80);
+                    const page = await pdfDoc.getPage(i);
+                    const viewport = page.getViewport({ scale });
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+                    canvas.width = viewport.width;
+                    canvas.height = viewport.height;
+                    await page.render({ canvasContext: context, viewport }).promise;
+                    const imageData = canvas.toDataURL('image/jpeg', quality);
+                    const imageBytes = await fetch(imageData).then(r => r.arrayBuffer());
+                    const jpgImage = await newPdfDoc.embedJpg(imageBytes);
+                    const origViewport = page.getViewport({ scale: 1 });
+                    const newPage = newPdfDoc.addPage([origViewport.width, origViewport.height]);
+                    newPage.drawImage(jpgImage, { x: 0, y: 0, width: origViewport.width, height: origViewport.height });
+                }
+                updateProgress(95);
+                const compressedBytes = await newPdfDoc.save({ useObjectStreams: true });
+                updateProgress(100);
+                const reduction = ((1 - compressedBytes.length / compressFile.size) * 100).toFixed(1);
+                downloadFile(compressedBytes, compressFile.name.replace('.pdf', '_compressed.pdf'));
+                document.getElementById('compress-loading').classList.remove('active');
+                hideProgress();
+                showAlert(`บีบอัดสำเร็จ! ลดขนาด ${reduction}% (${formatFileSize(compressFile.size)} → ${formatFileSize(compressedBytes.length)})`, 'success');
+            } catch (error) {
+                document.getElementById('compress-loading').classList.remove('active');
+                hideProgress();
+                showAlert('เกิดข้อผิดพลาด: ' + error.message, 'error');
+            }
+        }
+
+        function resetCompress() {
+            compressFile = null; compressFileArrayBuffer = null;
+            document.getElementById('compress-options').style.display = 'none';
+            document.getElementById('compress-actions').style.display = 'none';
+            document.getElementById('compress-file-input').value = '';
+            setCompressionLevel('medium');
+            showAlert('รีเซ็ตเรียบร้อย', 'info');
+        }
+
+        // ========== UTILITIES ==========
+
+        function downloadFile(data, filename) {
+            const blob = new Blob([data], { type: 'application/pdf' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        function showProgress(msg) {
+            document.getElementById('progress-bar').style.display = 'block';
+            document.getElementById('progress-text').style.display = 'block';
+            document.getElementById('progress-fill').style.width = '0%';
+            document.getElementById('progress-text').textContent = msg;
+        }
+
+        function updateProgress(percent) {
+            document.getElementById('progress-fill').style.width = percent + '%';
+            document.getElementById('progress-text').textContent = Math.round(percent) + '%';
+        }
+
+        function hideProgress() {
+            setTimeout(() => {
+                document.getElementById('progress-bar').style.display = 'none';
+                document.getElementById('progress-text').style.display = 'none';
+            }, 500);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ctrl+A to select all merge pages
+            if ((e.ctrlKey || e.metaKey) && e.key === 'a' && document.getElementById('merge-tab').classList.contains('active')) {
+                e.preventDefault();
+                if (mergePagesList.length > 0) {
+                    selectedMergePages.clear();
+                    mergePagesList.forEach((_, i) => selectedMergePages.add(i));
+                    updateMergePageVisuals();
+                    updateMergeSelectionBar();
+                }
+            }
+            // Delete key to remove selected
+            if (e.key === 'Delete' && selectedMergePages.size > 0) {
+                deleteSelectedPages();
+            }
+            // Escape to clear selection
+            if (e.key === 'Escape') {
+                clearMergeSelection();
+            }
+        });
+
+        console.log('🚀 PDF Manager Pro v5 พร้อมใช้งาน!');
+    </script>
+</body>
+</html>
